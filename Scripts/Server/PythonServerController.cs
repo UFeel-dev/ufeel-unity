@@ -5,6 +5,7 @@ using Debug = UnityEngine.Debug;
 public class PythonServerController
 {
     private static PythonServerController _instance;
+    private static readonly string scriptPath = Application.dataPath + "/../PythonServer/main.py";
 
     public static PythonServerController Instance
     {
@@ -12,16 +13,16 @@ public class PythonServerController
         {
             if (_instance == null)
             {
-                string scriptPath = Application.dataPath + "/../PythonServers/main.py";
                 _instance = new PythonServerController(scriptPath, "Server");
             }
-
             return _instance;
         }
     }
 
-    private Process _pythonProcess;
-    private readonly string _pythonExecutable = "python3";
+    private Process _pythonProcess = null;
+    // private readonly string _pythonExecutable = "python3";
+    private readonly string _venvPath = "/home/neon/EIP/ufeel-testing-room/venv/bin/python3";
+
     private readonly string _scriptPath;
     private readonly string _serverName;
 
@@ -30,7 +31,7 @@ public class PythonServerController
         _scriptPath = scriptPath;
         _serverName = serverName;
 
-        Application.quitting += OnApplicationQuit;
+        // Application.quitting += OnApplicationQuit;
     }
 
     public bool IsServerRunning => _pythonProcess != null && !_pythonProcess.HasExited;
@@ -49,7 +50,7 @@ public class PythonServerController
         {
             ProcessStartInfo psi = new ProcessStartInfo()
             {
-                FileName = _pythonExecutable,
+                FileName = _venvPath,
                 Arguments = _scriptPath,
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -59,6 +60,10 @@ public class PythonServerController
 
             _pythonProcess = Process.Start(psi);
 
+            if (_pythonProcess == null)
+            {
+                return;
+            }
             _pythonProcess.OutputDataReceived += (sender, args) =>
             {
                 if (!string.IsNullOrEmpty(args.Data))
@@ -83,15 +88,19 @@ public class PythonServerController
 
     public void StopServer()
     {
+        Debug.Log("Stop Server");
         if (IsServerRunning)
         {
             try
             {
-                _pythonProcess.Kill();
-                _pythonProcess.WaitForExit();
-                _pythonProcess = null;
-
+                if (_pythonProcess != null)
+                {
+                    _pythonProcess.Kill();
+                    _pythonProcess.WaitForExit();
+                    _pythonProcess = null;
+                }
                 Debug.Log($"{_serverName} Python server stopped.");
+
             }
             catch (System.Exception e)
             {
@@ -100,9 +109,10 @@ public class PythonServerController
         }
     }
 
-    private void OnApplicationQuit()
-    {
-        StopServer();
-        Application.quitting -= OnApplicationQuit;
-    }
+    // private void OnApplicationQuit()
+    // {
+    //     Debug.Log("Application Quit Python Server")
+    //     StopServer();
+    //     Application.quitting -= OnApplicationQuit;
+    // }
 }
