@@ -13,7 +13,6 @@ public class SpeechToTextReceiver : ClientBase
 
     public SpeechToTextReceiver(int port) : base(port)
     {
-        Debug.Log("[SpeechToTextReceiver] Constructor called — listening on port " + port);
         PythonServerController.Instance.EnsureServerRunning();
     }
 
