@@ -1,13 +1,11 @@
 using UnityEngine;
 using System.Diagnostics;
-using System.Threading;
 using Debug = UnityEngine.Debug;
 
 public class PythonServerController
 {
     private static PythonServerController _instance;
-    private static SynchronizationContext _mainContext;
-    // TODO: Add centralized logging queue later if needed
+    private static readonly string scriptPath = Application.dataPath + "/../PythonServer/main.py";
 
     public static PythonServerController Instance
     {
@@ -15,16 +13,21 @@ public class PythonServerController
         {
             if (_instance == null)
             {
-                string scriptPath = Application.dataPath + "/../PythonServers/main.py";
                 _instance = new PythonServerController(scriptPath, "Server");
             }
-
             return _instance;
         }
     }
 
-    private Process _pythonProcess;
-    private readonly string _pythonExecutable = "python3";
+    private Process _pythonProcess = null;
+
+    private readonly string _venvPath =
+#if UNITY_STANDALONE_WIN
+    Application.dataPath + "/../PythonServer/venv/Scripts/python.exe";
+#else
+    Application.dataPath + "/../PythonServer/venv/bin/python3";
+#endif
+
     private readonly string _scriptPath;
     private readonly string _serverName;
 
@@ -32,9 +35,6 @@ public class PythonServerController
     {
         _scriptPath = scriptPath;
         _serverName = serverName;
-
-        _mainContext = SynchronizationContext.Current ?? new SynchronizationContext();
-        Application.quitting += OnApplicationQuit;
     }
 
     public bool IsServerRunning => _pythonProcess != null && !_pythonProcess.HasExited;
@@ -43,11 +43,7 @@ public class PythonServerController
     {
         if (!IsServerRunning)
         {
-            Thread serverThread = new(StartServer)
-            {
-                IsBackground = true
-            };
-            serverThread.Start();
+            StartServer();
         }
     }
 
@@ -57,7 +53,7 @@ public class PythonServerController
         {
             ProcessStartInfo psi = new ProcessStartInfo()
             {
-                FileName = _pythonExecutable,
+                FileName = _venvPath,
                 Arguments = _scriptPath,
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -67,11 +63,15 @@ public class PythonServerController
 
             _pythonProcess = Process.Start(psi);
 
+            if (_pythonProcess == null)
+            {
+                return;
+            }
             _pythonProcess.OutputDataReceived += (sender, args) =>
             {
                 if (!string.IsNullOrEmpty(args.Data))
                 {
-                    _Log($"{_serverName} Python output: {args.Data}");
+                    Debug.Log($"{_serverName} Python output: {args.Data}");
                 }
             };
             _pythonProcess.ErrorDataReceived += (sender, args) =>
@@ -79,56 +79,41 @@ public class PythonServerController
                 if (!string.IsNullOrEmpty(args.Data))
                 {
 
-                    _Log($"{_serverName} Python error: {args.Data}", true);
+                    Debug.Log($"{_serverName} Python error: {args.Data}");
                 }
             };
 
             _pythonProcess.BeginOutputReadLine();
             _pythonProcess.BeginErrorReadLine();
 
-            _Log($"{_serverName} Python server started.");
+            Debug.Log($"{_serverName} Python server started.");
         }
         catch (System.Exception e)
         {
-            _Log($"Failed to start {_serverName} Python server: {e.Message}", true);
+            Debug.Log($"Failed to start {_serverName} Python server: {e.Message}");
         }
     }
 
     public void StopServer()
     {
+        Debug.Log("Stop Server");
         if (IsServerRunning)
         {
             try
             {
-                _pythonProcess.Kill();
-                _pythonProcess.WaitForExit();
-                _pythonProcess = null;
+                if (_pythonProcess != null)
+                {
+                    _pythonProcess.Kill();
+                    _pythonProcess.WaitForExit();
+                    _pythonProcess = null;
+                }
+                Debug.Log($"{_serverName} Python server stopped.");
 
-                _Log($"{_serverName} Python server stopped.");
             }
             catch (System.Exception e)
             {
-                _Log($"Failed to stop {_serverName} Python server: {e.Message}", true);
+                Debug.LogError($"Failed to stop {_serverName} Python server: {e.Message}");
             }
         }
     }
-
-    private void OnApplicationQuit()
-    {
-        StopServer();
-        Application.quitting -= OnApplicationQuit;
-    }
-
-    private void _Log(string message, bool isError = false)
-    {
-        _mainContext.Post(_ =>
-        {
-            if (isError)
-                Debug.LogError(message);
-            else
-                Debug.Log(message);
-        }, null);
-    }
 }
-
-// TODO: check if it causes any issue
