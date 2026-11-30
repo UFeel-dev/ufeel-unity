@@ -11,6 +11,8 @@ A feature runs only while it is read (stops ~2 s after the last read). Speech ru
 ```csharp
 EmotionType? dominant = UFeelAPI.Emotion.Dominant; // null without a face
 EmotionResult current = UFeelAPI.Emotion.Current;  // Status, Scores ("happy" = 0.82, ...)
+FaceBox? face = current.Face;                      // normalized to the camera frame, null without a face
+float happy = current.Probabilities["happy"];      // every emotion's probability for the frame
 ```
 
 Emotions come from a general model until the player calibrates them. The calibration records the player acting each emotion for a few seconds (about one minute in total) and adapts the model to their face. The saved profile (`~/.local/share/UFeel/emotion-profile-v1.txt`) loads at startup. A profile recorded with another emotion model is ignored. Run a calibration with a presenter that shows the camera, the emotion to act and its texts:
@@ -52,6 +54,8 @@ bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
 ## Speech to text (French model)
 
 ```csharp
+UFeelAPI.SpeechToText.SetVocabulary(new[] { "ouvre la porte", "allume la lumière" }); // only these phrases, ClearVocabulary() restores dictation
+UFeelAPI.SpeechToText.SetClearDelay(TimeSpan.FromSeconds(1)); // how long Current keeps a text (3 s by default)
 UFeelAPI.SpeechToText.StartDetection();
 string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
@@ -97,7 +101,7 @@ UFeelAPI.RemoveRule(key);
 ## Updating the native library
 
 ```bash
-tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp
+tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr
 ```
 
 This syncs `libufeel_wrapper.so`, `dependencies/`, `models/` and the C# adapter (`Runtime/Core`). Linux player builds get `dependencies/` and `models/` copied automatically.

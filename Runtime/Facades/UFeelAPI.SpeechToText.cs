@@ -33,6 +33,37 @@ namespace UFeel
 
             public static void StopDetection() => SetEnabled(false);
 
+            /// <summary>Restricts recognition to these phrases (lowercase French words). Empty restores free dictation.</summary>
+            /// <param name="phrases">The phrases the player may say.</param>
+            public static void SetVocabulary(IReadOnlyList<string> phrases)
+            {
+                if (phrases is null)
+                    throw new ArgumentNullException(nameof(phrases));
+
+                string[] copy = new string[phrases.Count];
+                for (int i = 0; i < copy.Length; i++)
+                    copy[i] = phrases[i];
+
+                session?.ExecuteAsync(p => p.SetSpeechVocabulary(copy)).ContinueWith(task =>
+                {
+                    if (task.IsFaulted)
+                        Debug.LogException(task.Exception);
+                    else if (task.IsCompletedSuccessfully && !task.Result)
+                        Debug.LogWarning("No speech vocabulary phrase is known by the speech model, the previous vocabulary stays.");
+                });
+            }
+
+            public static void ClearVocabulary() => SetVocabulary(Array.Empty<string>());
+
+            /// <summary>Sets how long a recognized text stays in <see cref="Current"/> after it was heard (3 s by default).</summary>
+            /// <param name="delay">The delay, zero or more.</param>
+            public static void SetClearDelay(TimeSpan delay)
+            {
+                session?.ExecuteAsync(p => p.SetSpeechClearDelay(delay)).ContinueWith(
+                    task => Debug.LogException(task.Exception),
+                    TaskContinuationOptions.OnlyOnFaulted);
+            }
+
             /// <summary>Restarts a running detection to rescan the devices.</summary>
             /// <returns>True if the detection was restarted, false if it was not running.</returns>
             public static Task<IReadOnlyList<MicrophoneDevice>> GetMicrophonesAsync()
