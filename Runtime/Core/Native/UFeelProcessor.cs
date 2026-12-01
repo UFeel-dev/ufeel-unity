@@ -34,7 +34,10 @@ namespace UFeel
             FrameSource = frameSource ?? FrameSource.Camera();
             handle = Create(modelDirectory, speechModelPath, FrameSource);
             if (handle == IntPtr.Zero)
-                throw new InvalidOperationException("Failed to create the native UFeel processor: check the models and the frame source.");
+            {
+                string reason = Marshal.PtrToStringUTF8(NativeMethods.ufeel_get_create_error()) ?? string.Empty;
+                throw new InvalidOperationException($"Failed to create the native UFeel processor: {reason}.");
+            }
 
             try
             {
@@ -206,11 +209,40 @@ namespace UFeel
                 "set the speech clear delay");
         }
 
+        /// <summary>
+        /// Accepts watch heart-rate packets only with this code, from the first watch that sends it.
+        /// Null or empty accepts every packet. At most 16 bytes, without ':'.
+        /// </summary>
+        public void SetHeartRatePairingCode(string? code)
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_set_heart_rate_pairing_code(Handle, code),
+                "set the heart-rate pairing code");
+        }
+
         public void SetEyeTrackingHeadWeight(float weight)
         {
             UFeelException.ThrowIfFailed(
                 (UFeelStatus)NativeMethods.ufeel_set_eye_tracking_head_weight(Handle, weight),
                 "set the eye-tracking head weight");
+        }
+
+        /// <summary>The player looks at these normalized screen coordinates now. False without a calibration or a recent estimate.</summary>
+        public bool CorrectEyeTrackingDrift(float screenX, float screenY)
+        {
+            UFeelStatus status = (UFeelStatus)NativeMethods.ufeel_correct_eye_tracking_drift(Handle, screenX, screenY);
+            if (status == UFeelStatus.InvalidState)
+                return false;
+
+            UFeelException.ThrowIfFailed(status, "correct the eye-tracking drift");
+            return true;
+        }
+
+        public void ResetEyeTrackingDriftCorrection()
+        {
+            UFeelException.ThrowIfFailed(
+                (UFeelStatus)NativeMethods.ufeel_reset_eye_tracking_drift_correction(Handle),
+                "reset the eye-tracking drift correction");
         }
 
         /// <summary>Restarts a running capture to rescan the devices. Empty without speech-to-text support.</summary>
