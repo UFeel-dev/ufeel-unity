@@ -98,6 +98,8 @@ Texture2D? frame = UFeelAPI.CameraFeed.Frame; // null until the first frame, top
 
 ```csharp
 uint bpm = UFeelAPI.HeartRate.Current; // 0 without a valid reading
+float? rmssd = UFeelAPI.HeartRate.Variability; // ms, Bluetooth straps and watches only
+float? stress = UFeelAPI.HeartRate.Stress;     // 0..1: variability drop from the calmest point of the run
 ```
 
 ## Status
