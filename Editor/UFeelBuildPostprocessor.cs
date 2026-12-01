@@ -28,9 +28,16 @@ internal sealed class UFeelBuildPostprocessor : IPostprocessBuildWithReport
         CopyDirectory(
             Path.Combine(source, "dependencies"),
             Path.Combine(Path.GetDirectoryName(wrapper), "dependencies"));
-        CopyDirectory(
-            Path.Combine(source, "models"),
-            Path.Combine(dataDirectory, "StreamingAssets", UFeelPackagePaths.PlayerFolder, "models"));
+        string player = Path.Combine(dataDirectory, "StreamingAssets", UFeelPackagePaths.PlayerFolder);
+        Directory.CreateDirectory(player);
+        CopyDirectory(Path.Combine(source, "models"), Path.Combine(player, "models"));
+        CopyDirectory(Path.Combine(source, "licenses"), Path.Combine(player, "licenses"));
+        foreach (string notice in new[] { "LICENSE", "THIRD_PARTY_NOTICES.md" })
+        {
+            string file = Path.Combine(source, notice);
+            if (File.Exists(file))
+                File.Copy(file, Path.Combine(player, notice), true);
+        }
     }
 
     private static void CopyDirectory(string source, string destination)
