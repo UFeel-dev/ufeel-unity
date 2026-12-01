@@ -51,6 +51,12 @@ bool running = UFeelAPI.EyeTracking.IsCalibrating;
 bool inUse = UFeelAPI.EyeTracking.IsInUse; // read during the last second
 ```
 
+When the player selects a target by looking at it, pass its position: later estimates are corrected toward it until the next calibration.
+
+```csharp
+UFeelAPI.EyeTracking.CorrectDrift(target); // 0..1, origin top-left
+```
+
 ## Speech to text (French model)
 
 ```csharp

@@ -94,6 +94,14 @@ namespace UFeel
 
             public static void CancelCalibration() => calibrationCancellation?.Cancel();
 
+            /// <summary>Tells eye tracking that the player looks at this position (0..1, origin top-left) now, for example at a target they selected.</summary>
+            public static void CorrectDrift(Vector2 position)
+            {
+                session?.ExecuteAsync(processor => processor.CorrectEyeTrackingDrift(position.x, position.y)).ContinueWith(
+                    task => Debug.LogException(task.Exception),
+                    TaskContinuationOptions.OnlyOnFaulted);
+            }
+
             private static async Task<EyeTrackingCalibrationResult> RunCalibrationAsync(EyeTrackingCalibration run, CancellationToken token)
             {
                 try
