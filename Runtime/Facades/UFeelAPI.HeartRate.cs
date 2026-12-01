@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace UFeel
@@ -29,13 +30,26 @@ namespace UFeel
                 }
             }
 
+            /// <summary>Draws and saves a new code, for example after a public demo. The watch app needs it.</summary>
+            public static string RenewPairingCode()
+            {
+                string code = NewPairingCode();
+                pairingCode = code;
+                session?.ExecuteAsync(processor => processor.SetHeartRatePairingCode(code)).ContinueWith(
+                    task => Debug.LogException(task.Exception),
+                    TaskContinuationOptions.OnlyOnFaulted);
+                return code;
+            }
+
             private static string LoadPairingCode()
             {
                 string code = PlayerPrefs.GetString(PairingCodeKey, string.Empty);
-                if (code.Length == 4)
-                    return code;
+                return code.Length == 4 ? code : NewPairingCode();
+            }
 
-                code = UnityEngine.Random.Range(1000, 10000).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            private static string NewPairingCode()
+            {
+                string code = UnityEngine.Random.Range(1000, 10000).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 PlayerPrefs.SetString(PairingCodeKey, code);
                 PlayerPrefs.Save();
                 return code;

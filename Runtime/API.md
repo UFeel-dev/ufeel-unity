@@ -75,7 +75,7 @@ await UFeelAPI.SpeechToText.SelectMicrophoneAsync(microphones[0].Id); // null: d
 string? selected = UFeelAPI.SpeechToText.SelectedMicrophoneId; // null: default microphone
 ```
 
-The choice is saved in `PlayerPrefs` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
+The default camera (`IsDefault`) is the one used without a selection. The choice is saved in `PlayerPrefs` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
 
 ## Camera
 
@@ -111,7 +111,8 @@ UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugg
 string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
 FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
 float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
-string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app
+string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app, drawn once and saved
+UFeelAPI.HeartRate.RenewPairingCode();         // new code, e.g. after a public demo
 ```
 
 UFeel starts once the player consents, which is saved in PlayerPrefs:

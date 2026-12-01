@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace UFeel
             private const int HighWidth = 1280;
             private const int HighHeight = 720;
 
-            /// <summary>Gets the selected camera identifier, null while camera 0 is used.</summary>
+            /// <summary>Gets the selected camera identifier, null while the default camera is used.</summary>
             public static string? SelectedId => session?.SelectedCameraId;
 
             /// <summary>Gets whether the camera runs at 1280x720 in MJPG instead of its default size.</summary>
@@ -27,7 +28,7 @@ namespace UFeel
                 return session?.GetCamerasAsync() ?? Task.FromResult<IReadOnlyList<CameraDevice>>(Array.Empty<CameraDevice>());
             }
 
-            /// <summary>Saves the choice for the next startups. Null selects camera 0. Call it from the main thread.</summary>
+            /// <summary>Saves the choice for the next startups. Null selects the default camera. Call it from the main thread.</summary>
             /// <returns>False when the camera is no longer listed.</returns>
             public static async Task<bool> SelectAsync(string? id, bool highResolution)
             {
@@ -41,7 +42,7 @@ namespace UFeel
 
                 PlayerPrefs.SetInt(HighResolutionKey, highResolution ? 1 : 0);
                 PlayerPrefs.Save();
-                Debug.Log($"Camera: {id ?? "camera 0"}{(highResolution ? ", 1280x720 MJPG" : string.Empty)}");
+                Debug.Log($"Camera: {id ?? "default"}{(highResolution ? ", 1280x720 MJPG" : string.Empty)}");
                 return true;
             }
 
@@ -57,7 +58,7 @@ namespace UFeel
                         id = await AvoidInfrared(running);
 
                     if ((id != null || IsHighResolution) && !await Apply(running, id, IsHighResolution))
-                        Debug.LogWarning($"Saved camera \"{id}\" is unavailable, using camera 0.");
+                        Debug.LogWarning($"Saved camera \"{id}\" is unavailable.");
                 }
                 catch (OperationCanceledException)
                 {
@@ -78,7 +79,7 @@ namespace UFeel
             private static async Task<string?> AvoidInfrared(UFeelSession running)
             {
                 IReadOnlyList<CameraDevice> cameras = await running.GetCamerasAsync();
-                if (cameras.Count == 0 || !cameras[0].IsInfrared)
+                if (!cameras.Any(camera => camera.IsDefault && camera.IsInfrared))
                     return null;
 
                 foreach (CameraDevice camera in cameras)
