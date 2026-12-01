@@ -84,6 +84,27 @@ Texture2D? frame = UFeelAPI.CameraFeed.Frame; // null until the first frame, top
 uint bpm = UFeelAPI.HeartRate.Current; // 0 without a valid reading
 ```
 
+## Status
+
+```csharp
+bool started = UFeelAPI.IsAvailable;         // false before consent or when the library failed to start
+string? reason = UFeelAPI.StartError;         // why it failed
+UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugged or busy, reopened every second
+string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
+FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
+float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
+string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app
+```
+
+UFeel starts once the player consents, which is saved in PlayerPrefs:
+
+```csharp
+UFeelAPI.Consent.Give();     // saves it and starts UFeel
+UFeelAPI.Consent.Withdraw(); // forgets it and stops UFeel
+```
+
+`--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. Native messages go to the game log.
+
 ## Rules
 
 Each facade can register condition to action rules, evaluated once per frame on the main thread:
