@@ -77,6 +77,16 @@ string? selected = UFeelAPI.SpeechToText.SelectedMicrophoneId; // null: default 
 
 The choice is saved in `PlayerPrefs` and restored at startup. Listing restarts a running detection to rescan the devices. `UFeelAPI.SpeechToText.MicrophonesChanged` is raised when a microphone is plugged, unplugged or becomes the system default. A selected microphone that disappears falls back to the default one until it comes back.
 
+## Camera
+
+```csharp
+IReadOnlyList<CameraDevice> cameras = await UFeelAPI.Cameras.GetAsync(); // Id (stable), Name, IsInfrared
+await UFeelAPI.Cameras.SelectAsync(cameras[0].Id, highResolution: true); // null: camera 0, true: 1280x720 MJPG
+string? selected = UFeelAPI.Cameras.SelectedId;
+```
+
+The choice is saved in `PlayerPrefs` and restored at startup. Without a saved choice, an infrared first camera is skipped for the first color one.
+
 ## Camera feed
 
 ```csharp
