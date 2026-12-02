@@ -122,7 +122,7 @@ UFeelAPI.Consent.Give();     // saves it and starts UFeel
 UFeelAPI.Consent.Withdraw(); // forgets it and stops UFeel
 ```
 
-`--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. Native messages go to the game log.
+`--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. It reads MJPEG .avi videos and image sequences (`frame_000.png`). Convert another video with `ffmpeg -i input.mp4 -c:v mjpeg -q:v 3 -an demo.avi`. Native messages go to the game log.
 
 ## Rules
 
