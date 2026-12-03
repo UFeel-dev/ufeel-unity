@@ -1,4 +1,4 @@
-# UFeelAPI – Unity API Reference
+# UFeelAPI - Unity API Reference
 
 > [<- Back to README](../../../README.md)
 
