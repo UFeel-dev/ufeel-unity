@@ -13,11 +13,19 @@ namespace UFeel
         public static class SpeechToText
         {
             private const string MicrophonePreferenceKey = "UFeel.Microphone";
+            private const string LanguagePreferenceKey = "UFeel.SpeechLanguage";
 
             private static int microphonesChanged;
+            private static SpeechLanguage? language;
 
             /// <summary>Raised on the main thread when a microphone was added or removed, or the system default changed.</summary>
             public static event Action? MicrophonesChanged;
+
+            /// <summary>Raised on the main thread once the speech model of the new language is loaded.</summary>
+            public static event Action? LanguageChanged;
+
+            /// <summary>Gets the language of the speech model, French unless another one was picked.</summary>
+            public static SpeechLanguage Language => language ??= (SpeechLanguage)PlayerPrefs.GetInt(LanguagePreferenceKey, (int)SpeechLanguage.French);
 
             public static bool IsRunning => session?.IsSpeechToTextEnabled ?? false;
 
@@ -33,7 +41,7 @@ namespace UFeel
 
             public static void StopDetection() => SetEnabled(false);
 
-            /// <summary>Restricts recognition to these phrases (lowercase French words). Empty restores free dictation.</summary>
+            /// <summary>Restricts recognition to these phrases (lowercase words of the speech language). Empty restores free dictation.</summary>
             /// <param name="phrases">The phrases the player may say.</param>
             public static void SetVocabulary(IReadOnlyList<string> phrases)
             {
@@ -93,6 +101,47 @@ namespace UFeel
                 return true;
             }
 
+            /// <summary>
+            /// Loads the speech model of the language, which clears the vocabulary. The choice is saved and applied
+            /// at the next startups. Call it from the main thread.
+            /// </summary>
+            /// <param name="value">The new language.</param>
+            /// <returns>False when the package has no model for the language or it failed to load.</returns>
+            public static async Task<bool> SetLanguageAsync(SpeechLanguage value)
+            {
+                if (value == Language)
+                    return true;
+
+                if (session != null)
+                {
+                    string? model = layout?.SpeechModelPathFor(value);
+                    try
+                    {
+                        if (model is null || !await session.SetSpeechModelAsync(model))
+                        {
+                            Debug.LogWarning($"No usable {value} speech model in the UFeel package.");
+                            return false;
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return false;
+                    }
+                    catch (InvalidOperationException exception)
+                    {
+                        Debug.LogException(exception);
+                        return false;
+                    }
+                }
+
+                language = value;
+                PlayerPrefs.SetInt(LanguagePreferenceKey, (int)value);
+                PlayerPrefs.Save();
+                Debug.Log($"Speech language: {value}");
+                LanguageChanged?.Invoke();
+                return true;
+            }
+
             /// <summary>Case-insensitive "contains" match.</summary>
             /// <param name="text">The text to match.</param>
             /// <param name="action">The action to invoke when the match is found.</param>
@@ -118,6 +167,17 @@ namespace UFeel
             public static RuleKey TriggerActionOnSpeechContinuous(string text, Action action)
             {
                 return TriggerActionOnSpeech(text, action, false);
+            }
+
+            internal static UFeelPackageLayout LayoutFor(string root)
+            {
+                UFeelPackageLayout saved = UFeelPackageLayout.FromRoot(root, Language);
+                if (saved.SpeechModelPath != null || Language == SpeechLanguage.French)
+                    return saved;
+
+                Debug.LogWarning($"No {Language} speech model in the UFeel package, using French.");
+                language = SpeechLanguage.French;
+                return UFeelPackageLayout.FromRoot(root);
             }
 
             internal static void RestoreMicrophone(UFeelSession running)

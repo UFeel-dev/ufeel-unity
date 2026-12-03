@@ -14,6 +14,7 @@ namespace UFeel
 
         private static UFeelAPI? instance;
         private static UFeelSession? session;
+        private static UFeelPackageLayout? layout;
         private static EyeTrackingCalibrationProfileStore? eyeTrackingProfiles;
         private static EmotionCalibrationProfileStore? emotionProfiles;
         private static UFeelSnapshot frameSnapshot = UFeelSnapshot.Initial;
@@ -141,7 +142,8 @@ namespace UFeel
         {
             UFeelLog.SetHandler(LogNative);
             FrameSource source = DemoVideo is null ? FrameSource.Camera() : FrameSource.VideoFile(DemoVideo);
-            UFeelProcessor processor = new(UFeelPackageLayout.FromRoot(UFeelPackagePaths.NativeRoot), source);
+            layout = SpeechToText.LayoutFor(UFeelPackagePaths.NativeRoot);
+            UFeelProcessor processor = new(layout, source);
             try
             {
                 processor.SetHeartRatePairingCode(HeartRate.PairingCode);

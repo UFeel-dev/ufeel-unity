@@ -57,7 +57,7 @@ When the player selects a target by looking at it, pass its position: later esti
 UFeelAPI.EyeTracking.CorrectDrift(target); // 0..1, origin top-left
 ```
 
-## Speech to text (French model)
+## Speech to text
 
 ```csharp
 UFeelAPI.SpeechToText.SetVocabulary(new[] { "ouvre la porte", "allume la lumière" }); // only these phrases, ClearVocabulary() restores dictation
@@ -66,6 +66,15 @@ UFeelAPI.SpeechToText.StartDetection();
 string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
 ```
+
+The French model is used until another language is picked. The hubs ship the French and English models:
+
+```csharp
+bool loaded = await UFeelAPI.SpeechToText.SetLanguageAsync(SpeechLanguage.English); // false when the package has no model for it
+SpeechLanguage language = UFeelAPI.SpeechToText.Language;
+```
+
+Loading a model takes a few seconds and clears the vocabulary. `UFeelAPI.SpeechToText.LanguageChanged` is raised once it is loaded, so set the vocabulary again there. The choice is saved and restored at startup.
 
 The system default microphone is used until another one is selected:
 
@@ -142,7 +151,7 @@ UFeelAPI.RemoveRule(key);
 ## Updating the native library
 
 ```bash
-tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr
+tools/update-ufeel.sh ../ufeel/package/release # package built with ./build.sh all --adapter csharp --speech-language fr --speech-language en-us
 ```
 
 This syncs `libufeel_wrapper.so`, `dependencies/`, `models/` and the C# adapter (`Runtime/Core`). Linux player builds get `dependencies/` and `models/` copied automatically.
