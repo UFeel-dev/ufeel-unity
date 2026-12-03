@@ -111,6 +111,7 @@ UFeelStatus camera = UFeelAPI.FrameStatus;    // CameraUnavailable while unplugg
 string? message = UFeelAPI.StatusMessage;     // e.g. "Camera unavailable, reconnecting"
 FeatureTiming timing = UFeelAPI.Timing(DetectionType.Emotions); // CapturedAt (Clock timestamp), ProcessingTime
 float brightness = UFeelAPI.CameraFeed.Brightness; // 0..1, -1 without a frame, while capturing
+var size = UFeelAPI.CameraFeed.FrameSize;          // (Width, Height) the camera delivers, null without a frame, while capturing
 string code = UFeelAPI.HeartRate.PairingCode;  // to enter in the watch app, drawn once and saved
 UFeelAPI.HeartRate.RenewPairingCode();         // new code, e.g. after a public demo
 ```
