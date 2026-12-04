@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -70,6 +71,37 @@ namespace UFeel
                 session?.ExecuteAsync(p => p.SetSpeechClearDelay(delay)).ContinueWith(
                     task => Debug.LogException(task.Exception),
                     TaskContinuationOptions.OnlyOnFaulted);
+            }
+
+            /// <summary>
+            /// Takes the oldest utterance event heard while detection runs: partials while the player speaks, then
+            /// one final per <see cref="SpeechUtterance.Id"/>. The 64 latest events are kept.
+            /// </summary>
+            /// <param name="utterance">The event, null when none is queued.</param>
+            /// <returns>True if an event was taken.</returns>
+            public static bool TryDequeueUtterance([NotNullWhen(true)] out SpeechUtterance? utterance)
+            {
+                utterance = null;
+                return session != null && session.TryDequeueSpeechUtterance(out utterance);
+            }
+
+            public static void ClearUtterances() => session?.ClearSpeechUtterances();
+
+            /// <summary>Sets how fast an utterance ends once the player stops speaking. Kept across language changes.</summary>
+            /// <param name="endpointer">The end-of-utterance detection.</param>
+            public static void SetEndpointer(SpeechEndpointer endpointer)
+            {
+                session?.SetSpeechEndpointerAsync(endpointer).ContinueWith(
+                    task => Debug.LogException(task.Exception),
+                    TaskContinuationOptions.OnlyOnFaulted);
+            }
+
+            /// <summary>Whether the speech model of the current language can recognize this lowercase word.</summary>
+            /// <param name="word">The word to check.</param>
+            /// <returns>False while UFeel is not running.</returns>
+            public static Task<bool> IsWordKnownAsync(string word)
+            {
+                return session?.IsSpeechWordKnownAsync(word) ?? Task.FromResult(false);
             }
 
             /// <summary>Restarts a running detection to rescan the devices.</summary>

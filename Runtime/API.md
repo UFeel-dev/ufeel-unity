@@ -67,6 +67,16 @@ string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
 ```
 
+For commands, read the utterances instead of `Current`. Each one lists its words with their confidence, and `[unk]` marks speech outside the vocabulary:
+
+```csharp
+UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, 0.25f)); // an utterance ends after 0.25 s of silence
+while (UFeelAPI.SpeechToText.TryDequeueUtterance(out SpeechUtterance? utterance)) // each frame
+    if (utterance.IsFinal)
+        Handle(utterance.Words); // SpeechWord: Text, Confidence, IsUnknown
+bool known = await UFeelAPI.SpeechToText.IsWordKnownAsync("porte"); // false: the model cannot recognize it
+```
+
 The French model is used until another language is picked. The hubs ship the French and English models:
 
 ```csharp
