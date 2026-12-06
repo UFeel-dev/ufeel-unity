@@ -67,7 +67,7 @@ string? text = UFeelAPI.SpeechToText.Current; // null while stopped
 UFeelAPI.SpeechToText.StopDetection();
 ```
 
-For commands, read the utterances instead of `Current`. Each one lists its words with their confidence, and `[unk]` marks speech outside the vocabulary:
+For commands, read the utterances instead of `Current`. A final one lists its words with their confidence, and `[unk]` marks speech outside the vocabulary:
 
 ```csharp
 UFeelAPI.SpeechToText.SetEndpointer(new SpeechEndpointer(SpeechEndpointerMode.Fast, 0.25f)); // an utterance ends after 0.25 s of silence
