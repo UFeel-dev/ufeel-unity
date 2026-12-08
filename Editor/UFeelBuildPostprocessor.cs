@@ -11,23 +11,40 @@ internal sealed class UFeelBuildPostprocessor : IPostprocessBuildWithReport
 
     public void OnPostprocessBuild(BuildReport report)
     {
-        if (report.summary.platform != BuildTarget.StandaloneLinux64)
-            return;
+        string nativeFolder;
+        string wrapperFile;
+        switch (report.summary.platform)
+        {
+            case BuildTarget.StandaloneLinux64:
+                nativeFolder = UFeelPackagePaths.LinuxNativeFolder;
+                wrapperFile = "libufeel_wrapper.so";
+                break;
+            case BuildTarget.StandaloneWindows64:
+                nativeFolder = UFeelPackagePaths.WindowsNativeFolder;
+                wrapperFile = "ufeel_wrapper.dll";
+                break;
+            default:
+                return;
+        }
 
-        string source = Path.Combine(UFeelPackagePaths.PackageRoot, UFeelPackagePaths.NativeFolder);
+        string source = Path.Combine(UFeelPackagePaths.PackageRoot, nativeFolder);
         string output = report.summary.outputPath;
         string dataDirectory = Path.Combine(
             Path.GetDirectoryName(output) ?? string.Empty,
             Path.GetFileNameWithoutExtension(output) + "_Data");
 
         string wrapper = Directory
-            .GetFiles(Path.Combine(dataDirectory, "Plugins"), "libufeel_wrapper.so", SearchOption.AllDirectories)
+            .GetFiles(Path.Combine(dataDirectory, "Plugins"), wrapperFile, SearchOption.AllDirectories)
             .FirstOrDefault()
-            ?? throw new BuildFailedException("libufeel_wrapper.so is missing from the player plugins.");
+            ?? throw new BuildFailedException($"{wrapperFile} is missing from the player plugins.");
 
-        CopyDirectory(
-            Path.Combine(source, "dependencies"),
-            Path.Combine(Path.GetDirectoryName(wrapper), "dependencies"));
+        if (report.summary.platform == BuildTarget.StandaloneLinux64)
+        {
+            CopyDirectory(
+                Path.Combine(source, "dependencies"),
+                Path.Combine(Path.GetDirectoryName(wrapper), "dependencies"));
+        }
+
         string player = Path.Combine(dataDirectory, "StreamingAssets", UFeelPackagePaths.PlayerFolder);
         Directory.CreateDirectory(player);
         CopyDirectory(Path.Combine(source, "models"), Path.Combine(player, "models"));

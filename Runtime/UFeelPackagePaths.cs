@@ -11,7 +11,15 @@ namespace UFeel
     {
         public const string PackageName = "com.ufcorp.ufeel";
 
-        public const string NativeFolder = "Runtime/Plugins/Linux-x86_64";
+        public const string LinuxNativeFolder = "Runtime/Plugins/Linux-x86_64";
+
+        public const string WindowsNativeFolder = "Runtime/Plugins/Windows-x86_64";
+
+#if UNITY_EDITOR_WIN || (!UNITY_EDITOR && UNITY_STANDALONE_WIN)
+        public const string NativeFolder = WindowsNativeFolder;
+#else
+        public const string NativeFolder = LinuxNativeFolder;
+#endif
 
         /// <summary>Relative to StreamingAssets in players.</summary>
         public const string PlayerFolder = "UFeel";
