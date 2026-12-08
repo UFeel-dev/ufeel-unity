@@ -20,6 +20,7 @@ namespace UFeel
         private static UFeelSnapshot frameSnapshot = UFeelSnapshot.Initial;
         private static int frameSnapshotFrame = -1;
         private static string? startError;
+        private static string? requiredVersion;
 
         /// <remarks>Null when the native library failed to start or the player has not consented yet.</remarks>
         public static UFeelSession? Session => session;
@@ -28,6 +29,21 @@ namespace UFeel
 
         /// <summary>Gets why UFeel failed to start, null when it started or has not started yet.</summary>
         public static string? StartError => startError;
+
+        /// <summary>Refuses to run UFeel unless the package is pinned to <paramref name="version"/>, the ufeel version of the host.</summary>
+        /// <remarks>Call it before the first scene loads (<see cref="RuntimeInitializeLoadType.SubsystemRegistration"/>), so that UFeel never starts with another version.</remarks>
+        /// <param name="version">The exact ufeel version the host is written for, e.g. 2.3.0.</param>
+        public static void RequireVersion(string version)
+        {
+            requiredVersion = version;
+            if (VersionMismatch() is not { } mismatch)
+                return;
+
+            if (session != null)
+                Shutdown();
+
+            Refuse(mismatch);
+        }
 
         /// <summary>Gets the video played instead of the camera, from <c>--ufeel-video PATH</c> or <c>UFEEL_VIDEO</c>.</summary>
         public static string? DemoVideo { get; } = FindDemoVideo();
@@ -125,6 +141,12 @@ namespace UFeel
             if (session != null || instance == null)
                 return;
 
+            if (VersionMismatch() is { } mismatch)
+            {
+                Refuse(mismatch);
+                return;
+            }
+
             try
             {
                 startError = null;
@@ -138,8 +160,32 @@ namespace UFeel
             }
         }
 
+        private static string? VersionMismatch()
+        {
+            return requiredVersion == null || requiredVersion == NativeVersion.Required
+                ? null
+                : $"this game needs UFeel {requiredVersion}, the UFeel package is pinned to {NativeVersion.Required}";
+        }
+
+        private static void Refuse(string reason)
+        {
+            startError = reason;
+            Debug.LogError($"UFeel is unavailable: {reason}");
+        }
+
+        private static void RequirePinnedNativeLibrary()
+        {
+            string? native = NativeVersion.Loaded();
+            if (native != NativeVersion.Required)
+            {
+                throw new InvalidOperationException(
+                    $"the UFeel native library is version {native ?? "older than 2.0.0"}, the UFeel package is pinned to {NativeVersion.Required}");
+            }
+        }
+
         private static void StartSession()
         {
+            RequirePinnedNativeLibrary();
             UFeelLog.SetHandler(LogNative);
             FrameSource source = DemoVideo is null ? FrameSource.Camera() : FrameSource.VideoFile(DemoVideo);
             layout = SpeechToText.LayoutFor(UFeelPackagePaths.NativeRoot);
