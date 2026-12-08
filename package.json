@@ -4,9 +4,10 @@
   "displayName": "UFeel",
   "description": "Unity integration of the UFeel native library (emotion detection, eye tracking, speech-to-text, heart rate) through the UFeel.Core C# adapter.",
   "unity": "6000.0",
+  "license": "Apache-2.0",
   "author": {
     "name": "ufCorp",
-    "url": "https://github.com/UFeel-dev/ufeel-unity-game-hub"
+    "url": "https://github.com/UFeel-dev/ufeel-unity"
   },
   "keywords": [
     "emotion",
