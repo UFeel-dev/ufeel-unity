@@ -83,6 +83,7 @@ namespace UFeel
             {
                 DetectionType.Emotions => snapshot.EmotionsTiming,
                 DetectionType.EyeTracking => snapshot.EyeTrackingTiming,
+                DetectionType.HandTracking => snapshot.HandTrackingTiming,
                 DetectionType.SpeechToText => snapshot.SpeechToTextTiming,
                 DetectionType.HeartRate => snapshot.HeartRateTiming,
                 _ => default,
@@ -200,6 +201,7 @@ namespace UFeel
                 EyeTracking.Calibrated = eyeTrackingProfile == ProfileLoadResult.Loaded;
                 Emotion.Calibrated = emotionProfile == ProfileLoadResult.Loaded;
                 processor.SetEyeTrackingHeadWeight(EyeTracking.HeadWeight);
+                HandTracking.Configure(processor);
                 Debug.Log(
                     $"UFeel started (eye-tracking profile: {eyeTrackingProfile}, {eyeTrackingProfiles.Path}; " +
                     $"emotion profile: {emotionProfile}, {emotionProfiles.Path}" +

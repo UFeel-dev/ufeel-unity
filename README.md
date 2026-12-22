@@ -1,6 +1,6 @@
 # UFeel for Unity
 
-Unity package `com.ufcorp.ufeel` for the [UFeel](https://github.com/UFeel-dev/ufeel) native library: emotion detection, eye tracking, speech to text and heart rate as gameplay inputs.
+Unity package `com.ufcorp.ufeel` for the [UFeel](https://github.com/UFeel-dev/ufeel) native library: emotion detection, eye tracking, hand tracking, speech to text and heart rate as gameplay inputs.
 
 Needs Unity 6 (6000.0), Linux x86_64 or Windows x86_64, and Git LFS (native library and models).
 
