@@ -21,12 +21,13 @@ namespace UFeel
                 StartUFeel();
             }
 
-            /// <summary>Forgets the consent and stops UFeel.</summary>
+            /// <summary>Forgets the consent and the remembered players, and stops UFeel.</summary>
             public static void Withdraw()
             {
                 PlayerPrefs.DeleteKey(PreferenceKey);
                 PlayerPrefs.Save();
                 Shutdown();
+                FaceRecognition.Erase();
             }
         }
     }

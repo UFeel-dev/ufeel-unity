@@ -15,8 +15,7 @@ namespace UFeel
         private static UFeelAPI? instance;
         private static UFeelSession? session;
         private static UFeelPackageLayout? layout;
-        private static EyeTrackingCalibrationProfileStore? eyeTrackingProfiles;
-        private static EmotionCalibrationProfileStore? emotionProfiles;
+        private static PeopleRecognition? people;
         private static UFeelSnapshot frameSnapshot = UFeelSnapshot.Initial;
         private static int frameSnapshotFrame = -1;
         private static string? startError;
@@ -85,6 +84,7 @@ namespace UFeel
                 DetectionType.EyeTracking => snapshot.EyeTrackingTiming,
                 DetectionType.HandTracking => snapshot.HandTrackingTiming,
                 DetectionType.BodyTracking => snapshot.BodyTrackingTiming,
+                DetectionType.FaceRecognition => snapshot.FaceRecognitionTiming,
                 DetectionType.SpeechToText => snapshot.SpeechToTextTiming,
                 DetectionType.HeartRate => snapshot.HeartRateTiming,
                 _ => default,
@@ -195,23 +195,23 @@ namespace UFeel
             try
             {
                 processor.SetHeartRatePairingCode(HeartRate.PairingCode);
-                eyeTrackingProfiles = EyeTrackingCalibrationProfileStore.CreateDefault();
-                emotionProfiles = EmotionCalibrationProfileStore.CreateDefault();
-                ProfileLoadResult eyeTrackingProfile = eyeTrackingProfiles.Load(processor);
-                ProfileLoadResult emotionProfile = emotionProfiles.Load(processor);
-                EyeTracking.Calibrated = eyeTrackingProfile == ProfileLoadResult.Loaded;
-                Emotion.Calibrated = emotionProfile == ProfileLoadResult.Loaded;
+                EyeTrackingCalibrationProfileStore eyeTrackingProfiles = EyeTrackingCalibrationProfileStore.CreateDefault();
+                EmotionCalibrationProfileStore emotionProfiles = EmotionCalibrationProfileStore.CreateDefault();
+                UFeelSession starting = new(processor, frameObserver: FrameCapture);
+                PeopleRecognition recognition = new(starting, PeopleStore.CreateDefault(), eyeTrackingProfiles, emotionProfiles);
+                FaceRecognition.Start(recognition, processor);
                 processor.SetEyeTrackingHeadWeight(EyeTracking.HeadWeight);
                 HandTracking.Configure(processor);
                 Debug.Log(
-                    $"UFeel started (eye-tracking profile: {eyeTrackingProfile}, {eyeTrackingProfiles.Path}; " +
-                    $"emotion profile: {emotionProfile}, {emotionProfiles.Path}" +
+                    $"UFeel started (eye-tracking profile: {recognition.EyeTrackingProfile}, {eyeTrackingProfiles.Path}; " +
+                    $"emotion profile: {recognition.EmotionProfile}, {emotionProfiles.Path}" +
                     (DemoVideo is null ? ")" : $"; demo video: {DemoVideo})"));
 
-                session = new UFeelSession(processor, frameObserver: FrameCapture);
+                session = starting;
             }
             catch
             {
+                FaceRecognition.Stop();
                 processor.Dispose();
                 throw;
             }
@@ -259,6 +259,7 @@ namespace UFeel
         {
             SpeechToText.RaiseMicrophonesChanged();
             CameraFeed.Upload();
+            FaceRecognition.Update();
             Rules.Evaluate();
         }
 
@@ -280,6 +281,7 @@ namespace UFeel
         {
             EyeTracking.CancelCalibration();
             Emotion.CancelCalibration();
+            FaceRecognition.Stop();
             UFeelSession? running = session;
             session = null;
             frameSnapshotFrame = -1;

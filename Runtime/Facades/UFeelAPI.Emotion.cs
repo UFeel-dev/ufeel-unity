@@ -43,11 +43,11 @@ namespace UFeel
                 if (calibration != null && !calibration.IsCompleted)
                     return calibration;
 
-                if (session is null)
+                if (session is null || people is null)
                     throw new InvalidOperationException("UFeel is unavailable.");
 
                 calibrationCancellation = new CancellationTokenSource();
-                calibration = RunCalibrationAsync(new EmotionCalibration(session, presenter, emotionProfiles), calibrationCancellation.Token);
+                calibration = RunCalibrationAsync(new EmotionCalibration(session, presenter, people.RecordEmotions()), calibrationCancellation.Token);
                 return calibration;
             }
 
@@ -55,12 +55,12 @@ namespace UFeel
 
             public static async Task<bool> ResetCalibrationAsync()
             {
-                if (session is null)
+                if (people is null)
                     throw new InvalidOperationException("UFeel is unavailable.");
 
-                await session.ExecuteAsync(processor => processor.ClearEmotionCalibration());
-                Calibrated = false;
-                return emotionProfiles?.Remove() ?? true;
+                bool removed = await people.ResetEmotionsAsync();
+                FaceRecognition.ReadCalibrations();
+                return removed;
             }
 
             private static async Task<EmotionCalibrationResult> RunCalibrationAsync(EmotionCalibration run, CancellationToken token)
