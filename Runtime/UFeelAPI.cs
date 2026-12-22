@@ -20,11 +20,24 @@ namespace UFeel
         private static int frameSnapshotFrame = -1;
         private static string? startError;
         private static string? requiredVersion;
+        private static PerformanceMode performance;
 
         /// <remarks>Null when the native library failed to start or the player has not consented yet.</remarks>
         public static UFeelSession? Session => session;
 
         public static bool IsAvailable => session != null;
+
+        /// <summary>Gets or sets how much processor time UFeel takes from the game, at any time.</summary>
+        public static PerformanceMode Performance
+        {
+            get => performance;
+            set
+            {
+                performance = value;
+                if (session != null)
+                    session.Scheduler.Mode = value;
+            }
+        }
 
         /// <summary>Gets why UFeel failed to start, null when it started or has not started yet.</summary>
         public static string? StartError => startError;
@@ -198,6 +211,7 @@ namespace UFeel
                 EyeTrackingCalibrationProfileStore eyeTrackingProfiles = EyeTrackingCalibrationProfileStore.CreateDefault();
                 EmotionCalibrationProfileStore emotionProfiles = EmotionCalibrationProfileStore.CreateDefault();
                 UFeelSession starting = new(processor, frameObserver: FrameCapture);
+                starting.Scheduler.Mode = performance;
                 PeopleRecognition recognition = new(starting, PeopleStore.CreateDefault(), eyeTrackingProfiles, emotionProfiles);
                 FaceRecognition.Start(recognition, processor);
                 processor.SetEyeTrackingHeadWeight(EyeTracking.HeadWeight);

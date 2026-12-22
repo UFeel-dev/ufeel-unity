@@ -192,6 +192,17 @@ UFeelAPI.Consent.Withdraw(); // forgets it and stops UFeel
 
 `--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. It reads MJPEG .avi videos and image sequences (`frame_000.png`). Convert another video with `ffmpeg -i input.mp4 -c:v mjpeg -q:v 3 -an demo.avi`. Native messages go to the game log.
 
+## Performance
+
+UFeel runs on its own thread, and only the features the game reads. When a demanding game drops frames, `Light` mode runs hand tracking, body tracking, emotions and face recognition about half as often. Eye tracking keeps its rate.
+
+```csharp
+UFeelAPI.Performance = PerformanceMode.Light; // at any time, for example from the graphics settings
+UFeelAPI.Performance = PerformanceMode.Full;  // the default
+```
+
+Hand and body tracking then update about 15 times per second instead of 30, so a pointer that follows the hand should be smoothed. A game capped at the refresh rate of the screen also leaves UFeel more room than an uncapped one.
+
 ## Version
 
 The package is pinned to one ufeel version, written in `UFEEL_VERSION`. UFeel does not start when the native library is another version, and `UFeelAPI.StartError` says why. The editor logs an error when `UFEEL_VERSION` and the C# adapter differ.
