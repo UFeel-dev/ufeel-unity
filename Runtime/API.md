@@ -77,6 +77,18 @@ bool inUse = UFeelAPI.HandTracking.IsInUse;          // read during the last sec
 UFeelAPI.HandTracking.SetPointerArea(new FaceBox(0.25f, 0.2f, 0.5f, 0.45f));
 ```
 
+## Body tracking
+
+```csharp
+Body? body = UFeelAPI.BodyTracking.Body;             // the largest body in view, null without one
+float left = body.LeftArm.Angle;                     // degrees, 0 hanging down, 90 straight out, 180 straight up
+float bend = body.RightArm.Bend;                     // degrees at the elbow, 0 for a straight arm
+BodyPoint wrist = body.Landmarks[BodyLandmark.LeftWrist]; // 0..1 on the camera picture
+bool inUse = UFeelAPI.BodyTracking.IsInUse;          // read during the last second
+```
+
+Left and right are the player's own. Check `Visibility` before using an arm or a landmark that may be out of view. `UFeelText.BodyPlacement(body.Feedback)` tells the player how to move to keep both arms in the picture.
+
 ## Speech to text
 
 ```csharp

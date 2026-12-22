@@ -84,6 +84,7 @@ namespace UFeel
                 DetectionType.Emotions => snapshot.EmotionsTiming,
                 DetectionType.EyeTracking => snapshot.EyeTrackingTiming,
                 DetectionType.HandTracking => snapshot.HandTrackingTiming,
+                DetectionType.BodyTracking => snapshot.BodyTrackingTiming,
                 DetectionType.SpeechToText => snapshot.SpeechToTextTiming,
                 DetectionType.HeartRate => snapshot.HeartRateTiming,
                 _ => default,
