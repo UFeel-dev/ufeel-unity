@@ -50,10 +50,16 @@ namespace UFeel
 
             public static void CancelRemembering() => people?.CancelRemembering();
 
-            /// <summary>Removes the face and the calibrations of this player. False when a file could not be changed.</summary>
+            /// <summary>Gets the name given to this player, null without one.</summary>
+            public static string? NameOf(uint person) => people?.NameOf(person);
+
+            /// <summary>An empty name removes it. False for an unknown player or when the file could not be changed.</summary>
+            public static bool Rename(uint person, string name) => people?.Rename(person, name) ?? false;
+
+            /// <summary>Removes the face, name and calibrations of this player. False when a file could not be changed.</summary>
             public static Task<bool> ForgetAsync(uint person) => Running().ForgetAsync(person);
 
-            /// <summary>Removes every face and every player's calibrations. False when a file could not be removed.</summary>
+            /// <summary>Removes every face, name and calibration. False when a file could not be removed.</summary>
             public static Task<bool> ForgetEveryoneAsync() => Running().ForgetEveryoneAsync();
 
             internal static void Start(PeopleRecognition recognition, UFeelProcessor processor)

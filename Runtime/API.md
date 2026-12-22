@@ -97,11 +97,12 @@ Remembers the players who ask for it and gives each one their own eye-tracking a
 UFeelAPI.FaceRecognition.IsEnabled = true;                    // saved for the next start
 uint player = await UFeelAPI.FaceRecognition.RememberAsync(); // the closest face, 0 when cancelled
 uint current = UFeelAPI.FaceRecognition.PersonId;             // whose calibrations are used, 0 for the shared ones
+UFeelAPI.FaceRecognition.Rename(player, "Zoé");               // NameOf(player) reads it, null without a name
 UFeelAPI.FaceRecognition.CanChangePerson = false;             // during a round
-await UFeelAPI.FaceRecognition.ForgetAsync(player);           // removes the face and its calibrations
+await UFeelAPI.FaceRecognition.ForgetAsync(player);           // removes the face, name and calibrations
 ```
 
-`PersonChanged` is raised when another player is recognized. Ask the player before remembering them, this is biometric data. The face is stored as numbers in `~/.local/share/UFeel/people-v1.txt`, without a picture, and withdrawing the consent removes it. A photo is recognized like the person, so do not use it as a login.
+`PersonChanged` is raised when another player is recognized. Ask the player before remembering them, this is biometric data. The face is stored as numbers in `~/.local/share/UFeel/people-v1.txt`, without a picture. Withdrawing the consent removes every player. A photo is recognized like the person, so do not use it as a login.
 
 ## Speech to text
 
