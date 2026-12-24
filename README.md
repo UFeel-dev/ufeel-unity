@@ -27,11 +27,15 @@ Or in the Package Manager, **Add package from git URL** with `https://github.com
 UFeel opens no camera or microphone before the player agrees. Ask them first, then read what you need:
 
 ```csharp
+using UFeel;
+
 UFeelAPI.Consent.Give(); // once the player agreed, saved for the next starts
 
 if (UFeelAPI.Emotion.Dominant == EmotionType.Happy)
     OpenTheDoor();
 ```
+
+Scripts need an [assembly definition](https://docs.unity3d.com/6000.0/Documentation/Manual/cus-asmdef.html) with references to `UFeel` and `UFeel.Core`.
 
 Every feature is in the [API reference](Runtime/API.md). Pin the ufeel version your game is written for with [`UFeelAPI.RequireVersion`](Runtime/API.md#version).
 
@@ -43,7 +47,7 @@ The package is pinned to the ufeel version in `UFEEL_VERSION`. Set the new versi
 Tools~/update-ufeel.sh
 ```
 
-The script downloads `ufeel-v<VERSION>-adapter-csharp-x86_64.zip` from the [ufeel releases](https://github.com/UFeel-dev/ufeel/releases), checks it against the `SHA256SUMS` of the release, and replaces `Runtime/Plugins/`, `Runtime/Core` and the version in `package.json`. It needs `curl`, `unzip`, `sha256sum` and `rsync`. To try a release before it is published, put its archives in a `v<VERSION>/` folder and set `UFEEL_RELEASES_URL=file:///path/to/that/folder`.
+The script downloads `ufeel-v<VERSION>-adapter-csharp-x86_64.zip` from the [ufeel releases](https://github.com/UFeel-dev/ufeel/releases), checks it against the `SHA256SUMS` of the release, and replaces `Runtime/Plugins/`, `Runtime/Core` and the version in `package.json`. It needs `curl`, `unzip`, `sha256sum` and `rsync`. To try a release before it is published, put its archives in a `v<VERSION>/` folder and set `UFEEL_RELEASES_URL` to the folder that contains it, such as `file:///path/to/releases`.
 
 Open the project in Unity once afterwards and commit the `.meta` files it creates for new files.
 

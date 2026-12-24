@@ -12,15 +12,19 @@ The version of the package is the ufeel version it ships. What changed in the li
 - **Body tracking**: `UFeelAPI.BodyTracking` gives the body landmarks and arm angles.
 - **Face recognition**: `UFeelAPI.FaceRecognition` remembers players who ask for it, with a name and their own calibrations.
 - **Emotions**: `Emotion.Current.Affect` holds the valence and arousal of the face.
+- **Heart rate**: `HeartRateStatus.WrongPairingCode` when the watch app sends another code.
 - **Performance**: `UFeelAPI.Performance` has a light mode for demanding games.
 
 ### Changed
 
 - **Eye tracking**: follows every camera frame.
+- **Consent**: `Withdraw` returns false when the remembered players could not be removed.
+- **Camera feed**: no picture is taken while the game reads neither the feed nor a camera feature.
 
 ### Fixed
 
 - **Camera feed**: withdrawing the consent removes the last camera picture.
+- **Rules**: they are kept when the player withdraws the consent and gives it again.
 - **Start**: a damaged watch pairing code or speech language in the saved settings is replaced instead of stopping UFeel.
 - **Start**: an incomplete tracking model file is reported instead of crashing the game.
 - **Start**: UFeel starts for a user whose application data folder does not exist yet.

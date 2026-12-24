@@ -4,7 +4,7 @@
 
 `UFeelAPI` is created before the first scene and lives across scene loads. UFeel works on its own thread, so reading a result never makes the game wait.
 
-A feature only runs while the game reads it, and stops about 2 seconds after the last read. Speech is the exception, it runs between `StartDetection` and `StopDetection`.
+A feature only runs while the game reads it, and stops about 2 seconds after the last read. Speech is the exception, it runs between `StartDetection` and `StopDetection`. The camera stays open from the consent until it is withdrawn, but no picture is taken while no camera feature is read.
 
 ## Emotion
 
@@ -84,9 +84,9 @@ UFeelAPI.HandTracking.SetPointerArea(new FaceBox(0.25f, 0.2f, 0.5f, 0.45f));
 
 ```csharp
 Body? body = UFeelAPI.BodyTracking.Body;             // the largest body in view, null without one
-float left = body.LeftArm.Angle;                     // degrees, 0 hanging down, 90 straight out, 180 straight up
-float bend = body.RightArm.Bend;                     // degrees at the elbow, 0 for a straight arm
-BodyPoint wrist = body.Landmarks[BodyLandmark.LeftWrist]; // 0..1 on the camera picture
+float? left = body?.LeftArm.Angle;                   // degrees, 0 hanging down, 90 straight out, 180 straight up
+float? bend = body?.RightArm.Bend;                   // degrees at the elbow, 0 for a straight arm
+BodyPoint? wrist = body?.Landmarks[BodyLandmark.LeftWrist]; // 0..1 on the camera picture
 bool inUse = UFeelAPI.BodyTracking.IsInUse;          // read during the last second
 ```
 
@@ -168,6 +168,7 @@ image.uvRect = new Rect(1f, 1f, -1f, -1f);    // on a RawImage: upright, and mir
 
 ```csharp
 uint bpm = UFeelAPI.HeartRate.Current; // 0 without a valid reading
+HeartRateStatus status = UFeelAPI.HeartRate.Result.Status; // WrongPairingCode when the watch app sends another code
 float? rmssd = UFeelAPI.HeartRate.Variability; // ms, Bluetooth straps and watches only
 float? stress = UFeelAPI.HeartRate.Stress;     // 0..1: variability drop from the calmest point of the run
 ```
@@ -190,8 +191,10 @@ UFeel starts once the player consents, which is saved in `PlayerPrefs`:
 
 ```csharp
 UFeelAPI.Consent.Give();     // saves it and starts UFeel
-UFeelAPI.Consent.Withdraw(); // forgets it and stops UFeel
+UFeelAPI.Consent.Withdraw(); // forgets it and the remembered players, and stops UFeel, false when they could not be removed
 ```
+
+The calibrations of the player stay in `~/.local/share/UFeel` (`%LOCALAPPDATA%\UFeel` on Windows), shared by every game that uses UFeel. Delete the folder to remove them.
 
 `--ufeel-video PATH` (or `UFEEL_VIDEO=PATH`) plays a looping video instead of the camera: `UFeelAPI.DemoVideo`. It reads MJPEG .avi videos and image sequences (`frame_000.png`). Convert another video with `ffmpeg -i input.mp4 -c:v mjpeg -q:v 3 -an demo.avi`. Native messages go to the game log.
 
