@@ -28,6 +28,8 @@ namespace UFeel
 
         public float Brightness => brightness;
 
+        bool IFrameObserver.NeedsFrames => wanted;
+
         void IFrameObserver.OnFrameCaptured(UFeelProcessor processor)
         {
             if (!wanted || !processor.TryGetFrameSize(out int width, out int height))

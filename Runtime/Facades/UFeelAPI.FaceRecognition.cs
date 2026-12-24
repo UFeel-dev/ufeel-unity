@@ -84,11 +84,16 @@ namespace UFeel
                 people = null;
             }
 
-            internal static void Erase()
+            internal static bool Erase()
             {
                 PlayerPrefs.DeleteKey(PreferenceKey);
                 PlayerPrefs.Save();
-                PeopleStore.CreateDefault().Remove();
+                PeopleStore store = PeopleStore.CreateDefault();
+                if (store.Remove())
+                    return true;
+
+                Debug.LogError($"The remembered players could not be removed from {store.Path}");
+                return false;
             }
 
             internal static void ReadCalibrations()

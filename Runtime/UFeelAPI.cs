@@ -289,6 +289,7 @@ namespace UFeel
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= Shutdown;
 #endif
             Shutdown();
+            Rules.Clear();
             instance = null;
         }
 
@@ -300,7 +301,6 @@ namespace UFeel
             UFeelSession? running = session;
             session = null;
             frameSnapshotFrame = -1;
-            Rules.Clear();
 
             running?.Dispose();
             CameraFeed.Release();

@@ -100,6 +100,7 @@ namespace UFeel.Tests
             await Task.Delay(500);
 
             Check.Equal(stopped, UFeelAPI.Timing(DetectionType.BodyTracking).CapturedAt);
+            Check.Equal(UFeelStatus.InvalidFrame, UFeelAPI.FrameStatus);
         }
 
         public static async Task TheCameraFeedShowsThePictureInItsColors()
@@ -139,9 +140,14 @@ namespace UFeel.Tests
 
         public static async Task ANewConsentStartsUFeelAgain()
         {
+            int evaluated = 0;
+            RuleKey rule = UFeelAPI.AddRule(() => ++evaluated < 0, () => { }, true);
+            UFeelAPI.Consent.Withdraw();
             UFeelAPI.Consent.Give();
 
             Check.True(UFeelAPI.IsAvailable);
+            await Check.Eventually(() => evaluated > 0);
+            UFeelAPI.RemoveRule(rule);
             await Check.Eventually(() => UFeelAPI.CameraFeed.Frame != null);
             await Check.Eventually(() => UFeelAPI.Emotion.Dominant != null);
             UFeelAPI.CameraFeed.IsCapturing = false;
@@ -318,11 +324,22 @@ namespace UFeel.Tests
         {
             Check.True(await UFeelAPI.FaceRecognition.RememberAsync() != 0);
 
-            UFeelAPI.Consent.Withdraw();
+            Check.True(UFeelAPI.Consent.Withdraw());
 
             Check.True(!File.Exists(PeopleStore.CreateDefault().Path));
             Check.True(!UFeelAPI.FaceRecognition.IsEnabled);
             Check.Equal(0, UFeelAPI.FaceRecognition.People.Count);
+        }
+
+        public static void PlayersThatCannotBeRemovedAreReported()
+        {
+            string players = PeopleStore.CreateDefault().Path;
+            Directory.CreateDirectory(Path.Combine(players, "blocked"));
+
+            Check.True(!UFeelAPI.Consent.Withdraw());
+
+            Directory.Delete(players, true);
+            Check.True(UFeelAPI.Consent.Withdraw());
         }
 
         public static async Task WithdrawingTheConsentCancelsACalibration()
