@@ -55,7 +55,7 @@ namespace UFeel
                 {
                     string? id = PlayerPrefs.GetString(CameraKey, string.Empty);
                     if (id.Length == 0)
-                        id = await AvoidInfrared(running);
+                        id = AvoidInfrared(await running.GetCamerasAsync());
 
                     if ((id != null || IsHighResolution) && !await Apply(running, id, IsHighResolution))
                         Debug.LogWarning($"Saved camera \"{id}\" is unavailable.");
@@ -76,19 +76,11 @@ namespace UFeel
                     : running.SelectCameraAsync(id);
             }
 
-            private static async Task<string?> AvoidInfrared(UFeelSession running)
+            internal static string? AvoidInfrared(IReadOnlyList<CameraDevice> cameras)
             {
-                IReadOnlyList<CameraDevice> cameras = await running.GetCamerasAsync();
-                if (!cameras.Any(camera => camera.IsDefault && camera.IsInfrared))
-                    return null;
-
-                foreach (CameraDevice camera in cameras)
-                {
-                    if (!camera.IsInfrared)
-                        return camera.Id;
-                }
-
-                return null;
+                return cameras.Any(camera => camera.IsDefault && camera.IsInfrared)
+                    ? cameras.FirstOrDefault(camera => !camera.IsInfrared)?.Id
+                    : null;
             }
         }
     }

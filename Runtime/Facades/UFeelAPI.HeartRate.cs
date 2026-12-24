@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -44,7 +45,7 @@ namespace UFeel
             private static string LoadPairingCode()
             {
                 string code = PlayerPrefs.GetString(PairingCodeKey, string.Empty);
-                return code.Length == 4 ? code : NewPairingCode();
+                return code.Length == 4 && code.All(digit => digit is >= '0' and <= '9') ? code : NewPairingCode();
             }
 
             private static string NewPairingCode()

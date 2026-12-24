@@ -26,7 +26,7 @@ namespace UFeel
             public static event Action? LanguageChanged;
 
             /// <summary>Gets the language of the speech model, French unless another one was picked.</summary>
-            public static SpeechLanguage Language => language ??= (SpeechLanguage)PlayerPrefs.GetInt(LanguagePreferenceKey, (int)SpeechLanguage.French);
+            public static SpeechLanguage Language => language ??= SavedLanguage();
 
             public static bool IsRunning => session?.IsSpeechToTextEnabled ?? false;
 
@@ -236,6 +236,12 @@ namespace UFeel
             {
                 if (Interlocked.Exchange(ref microphonesChanged, 0) == 1)
                     MicrophonesChanged?.Invoke();
+            }
+
+            private static SpeechLanguage SavedLanguage()
+            {
+                SpeechLanguage saved = (SpeechLanguage)PlayerPrefs.GetInt(LanguagePreferenceKey, (int)SpeechLanguage.French);
+                return Enum.IsDefined(typeof(SpeechLanguage), saved) ? saved : SpeechLanguage.French;
             }
 
             private static void SetEnabled(bool enabled)

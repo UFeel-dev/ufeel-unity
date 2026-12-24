@@ -217,9 +217,9 @@ namespace UFeel
                 processor.SetEyeTrackingHeadWeight(EyeTracking.HeadWeight);
                 HandTracking.Configure(processor);
                 Debug.Log(
-                    $"UFeel started (eye-tracking profile: {recognition.EyeTrackingProfile}, {eyeTrackingProfiles.Path}; " +
+                    $"UFeel started (eye-tracking profile: {recognition.EyeTrackingProfile}, {eyeTrackingProfiles.Path}, " +
                     $"emotion profile: {recognition.EmotionProfile}, {emotionProfiles.Path}" +
-                    (DemoVideo is null ? ")" : $"; demo video: {DemoVideo})"));
+                    (DemoVideo is null ? ")" : $", demo video: {DemoVideo})"));
 
                 session = starting;
             }
@@ -259,15 +259,16 @@ namespace UFeel
             for (int i = 0; i < arguments.Length; i++)
             {
                 if (arguments[i] == "--ufeel-video" && i + 1 < arguments.Length)
-                    return arguments[i + 1];
+                    return NullIfBlank(arguments[i + 1]);
 
                 if (arguments[i].StartsWith("--ufeel-video=", StringComparison.Ordinal))
-                    return arguments[i].Substring("--ufeel-video=".Length);
+                    return NullIfBlank(arguments[i].Substring("--ufeel-video=".Length));
             }
 
-            string? variable = Environment.GetEnvironmentVariable("UFEEL_VIDEO");
-            return string.IsNullOrWhiteSpace(variable) ? null : variable;
+            return NullIfBlank(Environment.GetEnvironmentVariable("UFEEL_VIDEO"));
         }
+
+        private static string? NullIfBlank(string? path) => string.IsNullOrWhiteSpace(path) ? null : path;
 
         private void Update()
         {
@@ -300,9 +301,9 @@ namespace UFeel
             session = null;
             frameSnapshotFrame = -1;
             Rules.Clear();
-            CameraFeed.Release();
 
             running?.Dispose();
+            CameraFeed.Release();
             if (running != null)
                 UFeelLog.SetHandler(null);
         }
