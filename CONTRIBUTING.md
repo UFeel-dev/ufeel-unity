@@ -13,9 +13,9 @@ Tests~/run.sh           # the package without Unity
 Tests~/update-ufeel.sh  # the update script, with a made-up release
 ```
 
-They need Linux, the .NET SDK 8 or later, and `zip`. No Unity licence, camera or microphone is used. [UnityEngine.cs](Tests~/UFeel/UnityEngine.cs) stands in for the few engine classes the package calls, a picture of a face and one of a hand replace the camera, and UDP port 9999 must be free for the watch test.
+They need Linux, the .NET SDK 8 or later, and `zip`. No Unity license, camera or microphone is used. [UnityEngine.cs](Tests~/UFeel/UnityEngine.cs) stands in for the few engine classes the package calls, a picture of a face and one of a hand replace the camera, and UDP port 9999 must be free for the watch test.
 
-The scripts in `Editor/` have no test, so try a change there in a Unity project and build a player.
+The tests do not cover the scripts in `Editor/`. After changing one, build a player from a Unity project.
 
 Add a test for every bug you fix and every feature you add.
 
