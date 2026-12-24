@@ -1,5 +1,11 @@
 # UFeel for Unity
 
+[![Discord](https://img.shields.io/discord/1461581735631523900.svg)](https://discord.gg/TxYTDXMJkM)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
+![Unity](https://img.shields.io/badge/Unity-%23000000.svg?logo=unity&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black)
+![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows&logoColor=white)
+
 Lets a Unity game read the player's emotions, gaze, hands, body, face, voice and heart rate, with the [UFeel](https://github.com/UFeel-dev/ufeel) library. Everything is computed on the player's computer.
 
 Needs Unity 6 (6000.0), Linux x86_64 or Windows x86_64, and Git LFS (native library and models).
@@ -27,7 +33,7 @@ if (UFeelAPI.Emotion.Dominant == EmotionType.Happy)
     OpenTheDoor();
 ```
 
-The [API reference](Runtime/API.md) covers every feature. Pin the ufeel version your game is written for with [`UFeelAPI.RequireVersion`](Runtime/API.md#version).
+Every feature is in the [API reference](Runtime/API.md). Pin the ufeel version your game is written for with [`UFeelAPI.RequireVersion`](Runtime/API.md#version).
 
 ## Update the native library
 
@@ -37,13 +43,13 @@ The package is pinned to the ufeel version in `UFEEL_VERSION`. Set the new versi
 Tools~/update-ufeel.sh
 ```
 
-The script downloads that version from the [ufeel releases](https://github.com/UFeel-dev/ufeel/releases), checks its hash, and replaces `Runtime/Plugins/`, `Runtime/Core` and the version in `package.json`. It needs `curl`, `unzip`, `sha256sum` and `rsync`. To try a release before it is published, put its archives in a `v<VERSION>/` folder and set `UFEEL_RELEASES_URL=file:///path/to/that/folder`.
+The script downloads `ufeel-v<VERSION>-adapter-csharp-x86_64.zip` from the [ufeel releases](https://github.com/UFeel-dev/ufeel/releases), checks it against the `SHA256SUMS` of the release, and replaces `Runtime/Plugins/`, `Runtime/Core` and the version in `package.json`. It needs `curl`, `unzip`, `sha256sum` and `rsync`. To try a release before it is published, put its archives in a `v<VERSION>/` folder and set `UFEEL_RELEASES_URL=file:///path/to/that/folder`.
 
 Open the project in Unity once afterwards and commit the `.meta` files it creates for new files.
 
 ## Contribute
 
-[Contributing](CONTRIBUTING.md) explains how to run the tests and send a change. See also the [changelog](CHANGELOG.md) and how to [report a security problem](SECURITY.md).
+See [Contributing](CONTRIBUTING.md) to run the tests and send a change, the [changelog](CHANGELOG.md), and [Security](SECURITY.md) to report a vulnerability.
 
 ## License
 

@@ -6,6 +6,17 @@ Bug fixes, tests and documentation are welcome. For a new feature or a change of
 
 `Runtime/Core` and the native library come from [ufeel](https://github.com/UFeel-dev/ufeel). Change them there, the next update would overwrite an edit made here.
 
+## What is where
+
+| Path | Content |
+| --- | --- |
+| `Runtime/UFeelAPI.cs` | Unity host. It starts the session, loads the saved calibrations, evaluates the rules in `Update` and disposes on quit |
+| `Runtime/Facades/` | `UFeelAPI.Emotion`, `.EyeTracking` and the others, which read the snapshot of the frame and keep the features in use running |
+| `Runtime/CameraFeed/` | Camera frames for `UFeelAPI.CameraFeed` |
+| `Runtime/Core/` | C# adapter of ufeel |
+| `Runtime/Plugins/` | Native library, models and licenses of each platform |
+| `Editor/` | Plugin import settings, the copy of the models in player builds, and the check of `UFEEL_VERSION` |
+
 ## Test your change
 
 ```sh
