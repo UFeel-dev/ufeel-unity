@@ -1,0 +1,80 @@
+name: Test
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Package
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Fetch Git LFS files
+        uses: ./.github/actions/lfs
+        with:
+          save-cache: "true"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install the UFeel audio runtime
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2 libpulse0
+
+      - name: Run the tests
+        run: Tests~/run.sh
+
+  lint:
+    name: Scripts, workflows and versions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check the scripts
+        run: shellcheck Tools~/*.sh Tests~/*.sh
+
+      - name: Test the update script
+        run: Tests~/update-ufeel.sh
+
+      - name: Check the workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+      - name: Check the versions
+        run: |
+          pinned="$(tr -d '[:space:]' < UFEEL_VERSION)"
+          adapter="$(sed -nE 's/.*const string Required = "([^"]+)".*/\1/p' Runtime/Core/Native/NativeVersion.cs)"
+          package="$(jq -r .version package.json)"
+          echo "UFEEL_VERSION: $pinned, C# adapter: $adapter, package.json: $package"
+          if [[ -z "$pinned" || "$pinned" != "$adapter" || "$pinned" != "$package" ]]; then
+            echo "::error::UFEEL_VERSION, the C# adapter and package.json must name the same ufeel version"
+            exit 1
+          fi
+
+      # Unity skips hidden files and folders and names ending with ~.
+      - name: Check the meta files
+        run: |
+          tracked="$(git -c core.quotePath=false ls-files | grep -vE '(^|/)\.|~(/|$)')"
+          assets="$(grep -v '\.meta$' <<< "$tracked" | awk -F/ '{ path = $1; print path; for (i = 2; i <= NF; i++) { path = path "/" $i; print path } }' | LC_ALL=C sort -u)"
+          metas="$(grep '\.meta$' <<< "$tracked" | sed 's/\.meta$//' | LC_ALL=C sort -u)"
+          differences="$(LC_ALL=C comm -3 <(echo "$assets") <(echo "$metas"))"
+          if [[ -n "$differences" ]]; then
+            echo "$differences"
+            echo "::error::these files have no .meta file (left column), or only a .meta file (right column)"
+            exit 1
+          fi

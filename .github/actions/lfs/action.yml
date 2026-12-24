@@ -1,0 +1,33 @@
+name: Git LFS files
+description: Fetches the Git LFS files of the repository, with their objects cached.
+
+inputs:
+  save-cache:
+    description: Save the objects when the cache missed
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Compute Git LFS cache key
+      id: key
+      shell: bash
+      run: echo "key=lfs-$(git lfs ls-files --long | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Git LFS objects
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: .git/lfs/objects
+        key: ${{ steps.key.outputs.key }}
+
+    - name: Fetch Git LFS files
+      shell: bash
+      run: git lfs pull
+
+    - name: Save Git LFS objects
+      if: inputs.save-cache == 'true' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: .git/lfs/objects
+        key: ${{ steps.key.outputs.key }}
