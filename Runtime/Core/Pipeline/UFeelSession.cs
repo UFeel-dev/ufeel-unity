@@ -125,7 +125,7 @@ namespace UFeel
                 submittedAt = Clock.Now;
             }
 
-            wake.Set();
+            Wake();
         }
 
         /// <summary>Runs on the session thread, between two processing steps.</summary>
@@ -142,7 +142,7 @@ namespace UFeel
             }
 
             commands.Enqueue(pending);
-            wake.Set();
+            Wake();
 
             // * dispose may have drained the queue between the check above and the enqueue
             if (stopping)
@@ -298,6 +298,17 @@ namespace UFeel
             }
         }
 
+        private void Wake()
+        {
+            try
+            {
+                wake.Set();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
+
         private void Run()
         {
             while (!stopping)
@@ -321,7 +332,7 @@ namespace UFeel
 
         private void RunCommands()
         {
-            while (!stopping && commands.TryDequeue(out IPendingCommand pending))
+            while (!stopping && commands.TryDequeue(out IPendingCommand? pending))
                 pending.Run(processor);
         }
 
@@ -360,7 +371,7 @@ namespace UFeel
 
         private void CancelPendingCommands()
         {
-            while (commands.TryDequeue(out IPendingCommand pending))
+            while (commands.TryDequeue(out IPendingCommand? pending))
                 pending.Cancel();
         }
 
