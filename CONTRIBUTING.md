@@ -1,0 +1,29 @@
+# Contributing
+
+> [<- Back to README](README.md)
+
+Bug fixes, tests and documentation are welcome. For a new feature or a change of the public API, open an issue first so we can agree on it.
+
+`Runtime/Core` and the native library come from [ufeel](https://github.com/UFeel-dev/ufeel). Change them there, the next update would overwrite an edit made here.
+
+## Test your change
+
+```sh
+Tests~/run.sh           # the package without Unity
+Tests~/update-ufeel.sh  # the update script, with a made-up release
+```
+
+They need Linux, the .NET SDK 8 or later, and `zip`. No Unity licence, camera or microphone is used. [UnityEngine.cs](Tests~/UFeel/UnityEngine.cs) stands in for the few engine classes the package calls, a picture of a face and one of a hand replace the camera, and UDP port 9999 must be free for the watch test.
+
+The scripts in `Editor/` have no test, so try a change there in a Unity project and build a player.
+
+Add a test for every bug you fix and every feature you add.
+
+## Send it
+
+1. Fork the repository and create a branch from `main`.
+2. Keep each commit to one change, and follow [Conventional Commits](https://www.conventionalcommits.org/), such as `fix: stop the camera when the consent is withdrawn`.
+3. Update the [API reference](Runtime/API.md) and `Unreleased` in the [changelog](CHANGELOG.md) when users will notice the change.
+4. Open a pull request that says what changed and why.
+
+Your contribution is licensed under [Apache 2.0](LICENSE.md), like the rest of the package.
