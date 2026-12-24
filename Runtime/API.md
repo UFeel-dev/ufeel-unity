@@ -13,7 +13,10 @@ EmotionType? dominant = UFeelAPI.Emotion.Dominant; // null without a face
 EmotionResult current = UFeelAPI.Emotion.Current;  // Status, Scores ("happy" = 0.82, ...)
 FaceBox? face = current.Face;                      // normalized to the camera frame, null without a face
 float happy = current.Probabilities["happy"];      // every emotion's probability for the frame
+Affect? affect = current.Affect;                   // Valence and Arousal, null without a face
 ```
+
+`Valence` goes from -1 (unpleasant) to 1 (pleasant) and `Arousal` from -1 (calm) to 1 (excited). A neutral face stays close to 0 without being exactly 0, so leave a margin around it. The emotion calibration adjusts both to the player.
 
 Emotions come from a general model until the player calibrates them. The calibration records the player acting each emotion for a few seconds (about one minute in total) and adapts the model to their face. The saved profile (`~/.local/share/UFeel/emotion-profile-v1.txt`) loads at startup. A profile recorded with another emotion model is ignored. Run a calibration with a presenter that shows the camera, the emotion to act and its texts:
 

@@ -34,4 +34,4 @@ Open the project in Unity once afterwards and commit the `.meta` files it create
 
 ## License
 
-[Apache 2.0](LICENSE.md). The native library and its dependencies come with their licenses in `Runtime/Plugins/Linux-x86_64` and `Runtime/Plugins/Windows-x86_64`.
+[Apache 2.0](LICENSE.md). The native library and its dependencies come with their licenses in `Runtime/Plugins/Linux-x86_64` and `Runtime/Plugins/Windows-x86_64`. The emotion model is for non-commercial use only.
