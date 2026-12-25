@@ -66,6 +66,21 @@ jobs:
             exit 1
           fi
 
+      - name: Compare Runtime/Core with ufeel
+        run: |
+          tag="v$(tr -d '[:space:]' < UFEEL_VERSION)"
+          ufeel=https://github.com/UFeel-dev/ufeel
+          found="$(git ls-remote --tags "$ufeel" "refs/tags/$tag")"
+          if [[ -z "$found" ]]; then
+            echo "::warning::ufeel $tag is not released yet, Runtime/Core was not compared"
+            exit 0
+          fi
+          GIT_LFS_SKIP_SMUDGE=1 git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$ufeel" "$RUNNER_TEMP/ufeel"
+          if ! diff -r --exclude='*.meta' --exclude='*.csproj' "$RUNNER_TEMP/ufeel/Adapters/csharp/UFeel.Core" Runtime/Core; then
+            echo "::error::Runtime/Core differs from ufeel $tag. Make the change in ufeel, then run Tools~/update-ufeel.sh"
+            exit 1
+          fi
+
       # Unity skips hidden files and folders and names ending with ~.
       - name: Check the meta files
         run: |

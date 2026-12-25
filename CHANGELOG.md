@@ -33,6 +33,7 @@ The version of the package is the ufeel version it ships. What changed in the li
 ### Internal
 
 - **Tests**: `Tests~/run.sh` runs the package without camera or Unity, and CI runs it on every pull request.
+- **CI**: a check fails when `Runtime/Core` differs from the ufeel version in `UFEEL_VERSION`.
 
 ## [2.3.0] - 2026-12-08
 
