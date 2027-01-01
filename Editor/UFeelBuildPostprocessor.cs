@@ -24,6 +24,9 @@ internal sealed class UFeelBuildPostprocessor : IPostprocessBuildWithReport
                 wrapperFile = "ufeel_wrapper.dll";
                 break;
             default:
+                UnityEngine.Debug.LogWarning(
+                    $"UFeel was left out of the {report.summary.platform} build. " +
+                    "UFeel supports only Linux and Windows on x86_64.");
                 return;
         }
 

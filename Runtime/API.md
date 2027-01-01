@@ -245,6 +245,8 @@ UFeelAPI.RemoveRule(key);
 
 Linux and Windows player builds get the models and the licenses copied to `StreamingAssets/UFeel`, and Linux players `dependencies/` next to the library. Windows players get the DLLs next to `ufeel_wrapper.dll` as plugins.
 
+For other targets, Unity logs a warning that names the build target and the supported platforms. The build can finish without UFeel.
+
 ## Updating the native library
 
 Set the version in `UFEEL_VERSION`, then run `Tools~/update-ufeel.sh` (see the [README](../README.md#update-the-native-library)).

@@ -23,6 +23,7 @@ The version of the package is the ufeel version it ships. What changed in the li
 
 ### Fixed
 
+- **Player builds**: Unity now warns when the target platform is unsupported and UFeel is left out.
 - **Camera feed**: withdrawing the consent removes the last camera picture.
 - **Rules**: they are kept when the player withdraws the consent and gives it again.
 - **Start**: a damaged watch pairing code or speech language in the saved settings is replaced instead of stopping UFeel.
